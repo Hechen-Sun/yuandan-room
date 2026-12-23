@@ -429,10 +429,6 @@ jobs:
             const photoPlane=mesh(new THREE.PlaneGeometry(1.78,1.0004),new THREE.MeshStandardMaterial({map:framedPhoto,roughness:1}),5.895,2.57,-.37);
             photoPlane.rotation.y=-Math.PI/2;
             box(.31,.1,2.04,'#c5a379',5.92,1.79,-.37,.025);""")
-          room=Path('src/room.js')
-          s=room.read_text(encoding='utf-8')
-          for a,b in {'#8da9bb':'#c6ad93','#a5bac7':'#d9c5ad','#b5c6d0':'#e7d7c2','#c4d1d7':'#eee2d1','#d2b0a0':'#d4a3a0','#e9e6dd':'#f2e8d9','#9eacac':'#bdad96','#c0c6bc':'#d9ccb9'}.items(): s=s.replace(a,b)
-          room.write_text(s,encoding='utf-8')
           p=Path('src/stitch-companion.js')
           s=p.read_text(encoding='utf-8')
           start=s.index('export const stitchBlessings = [');end=s.index('];',start)+2
@@ -449,17 +445,6 @@ jobs:
             '偷偷告诉你，她想陪你过很多个新年。'
           ];"""+s[end:]
           p.write_text(s,encoding='utf-8')
-          Path('src/cozy-companion.css').open('a',encoding='utf-8').write("""
-          /* Private-themed edition: cream, soft pink, champagne gold. */
-          .immersive .brand,.immersive .entry-card h1,.immersive .dialog h2{color:#775649}
-          .immersive .brand-mark{background:#f4e2d7;color:#b57873}
-          .immersive .brand small,.immersive .header-note{color:#967c68}
-          .immersive .primary{background:linear-gradient(135deg,#c29387,#ac756d);box-shadow:0 5px 13px #8d5a4f30}
-          .immersive .primary:hover{background:#a96e67}
-          .newyear-greeting{color:#ad756e;background:#fff2e7f0}
-          .immersive .dialog:not(.candle-wish){background:#fff9ef;border-color:#e5cdb6}
-          .immersive .stitch-letter-signature,.immersive .final-signature{color:#b37973;font-size:24px}
-          """)
           PY
           cp "$GITHUB_WORKSPACE/assets/couple-photo.webp" public/couple-photo.webp
           npm run build -- --outDir "$RUNNER_TEMP/for-you-dist" --emptyOutDir
