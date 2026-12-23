@@ -401,8 +401,8 @@ jobs:
           edit('index.html','content="#b52b35"','content="#f1e4d1"')
           edit('index.html','<meta charset="UTF-8" />','<meta charset="UTF-8" />\n    <meta name="robots" content="noindex,nofollow" />')
           main='src/main.jsx'
-          edit(main,'HAPPY 2027 <i>✦</i> 新年快乐','HAPPY 2027 <i>♡</i> 只属于你')
-          edit(main,'<span>元旦小屋<small>A LITTLE ROOM FOR YOU</small>','<span>只属于你的小屋<small>FOR YOU, WITH LOVE</small>')
+          edit(main,'HAPPY 2027 <i>✦</i> 新年快乐','HAPPY 2027 <i>♡</i> 元旦快乐')
+          edit(main,'<span>元旦小屋<small>A LITTLE ROOM FOR YOU</small>','<span>我们的小屋<small>FOR YOU, WITH LOVE</small>')
           edit(main,'<h1>门开着，<br/>就等你了。</h1>','<h1>华振霆，<br/>新年快乐。</h1>')
           edit(main,'房间大了一点，秘密也多了一点。<br/>沿着线索，解开朋友们的小机关。','我把想对你说的话藏进了这间小屋。<br/>慢慢找，每一份都是只属于你的爱。')
           edit(main,'<h2>亲爱的你，新年快乐。</h2>','<h2>华振霆，写给你的信。</h2>')
@@ -416,7 +416,19 @@ jobs:
           edit(main,'<h2>现在，把新的一年留给你。</h2>','<h2>华振霆，一起许个愿吧。</h2>')
           edit(main,'一份被你找到的心意','一份只属于你的心意')
           edit('src/PuzzlePanel.jsx','朋友们留的小机关','我为你准备的小机关')
-          edit('src/room.js',"festivePlaque('元旦快乐',2.3,.70,2.13,3.63,-5.17);","festivePlaque('我永远爱你',2.3,.70,2.13,3.63,-5.17);")
+          edit('src/room.js', """  // Right-wall framed landscape and a shallow ledge.
+            box(.12,1.37,1.88,'#b49770',6.01,2.57,-.37,.04);
+            box(.035,1.2,1.72,'#f1ecd8',5.93,2.57,-.37,.015);
+            const artSun=ball(.25,'#d6b475',5.9,2.81,-.68);artSun.scale.x=.035;
+            const artHill=ball(.6,'#9daa88',5.88,2.3,-.14);artHill.scale.set(.012,.55,1.15);
+            box(.31,.1,2.04,'#c5a379',5.92,1.79,-.37,.025);""", """  // Framed portrait supplied by the user, with a cream mat and oak frame.
+            box(.12,1.18,1.98,'#b49770',6.01,2.57,-.37,.04);
+            box(.035,1.065,1.87,'#f9f0dc',5.93,2.57,-.37,.015);
+            const framedPhoto=new THREE.TextureLoader().load(import.meta.env.BASE_URL+'couple-photo.webp');
+            framedPhoto.colorSpace=THREE.SRGBColorSpace;
+            const photoPlane=mesh(new THREE.PlaneGeometry(1.78,1.0004),new THREE.MeshStandardMaterial({map:framedPhoto,roughness:1}),5.895,2.57,-.37);
+            photoPlane.rotation.y=-Math.PI/2;
+            box(.31,.1,2.04,'#c5a379',5.92,1.79,-.37,.025);""")
           room=Path('src/room.js')
           s=room.read_text(encoding='utf-8')
           for a,b in {'#8da9bb':'#c6ad93','#a5bac7':'#d9c5ad','#b5c6d0':'#e7d7c2','#c4d1d7':'#eee2d1','#d2b0a0':'#d4a3a0','#e9e6dd':'#f2e8d9','#9eacac':'#bdad96','#c0c6bc':'#d9ccb9'}.items(): s=s.replace(a,b)
@@ -449,6 +461,7 @@ jobs:
           .immersive .stitch-letter-signature,.immersive .final-signature{color:#b37973;font-size:24px}
           """)
           PY
+          cp "$GITHUB_WORKSPACE/assets/couple-photo.webp" public/couple-photo.webp
           npm run build -- --outDir "$RUNNER_TEMP/for-you-dist" --emptyOutDir
           test -f "$RUNNER_TEMP/for-you-dist/index.html"
           mkdir -p dist/for-you
