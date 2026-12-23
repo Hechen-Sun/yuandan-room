@@ -144,6 +144,63 @@ jobs:
           replace('src/puzzles.js', "title:'留住的下午',text:'新年便笺上写着三个数字：128。把它们依次输入抽屉密码锁，打开新年的礼物。'", "title:'留住的十二点零八分',text:'挂钟停在12:08。新年便笺上写着三个数字：128。把它们依次输入抽屉密码锁，打开新年的礼物。'")
           PY
 
+      - name: Apply warm blue room theme
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          room = Path('src/room.js')
+          s = room.read_text(encoding='utf-8')
+          palette = {
+           "#eee5d1":"#dce8f2",
+           "#ece4cf":"#c5d9e8", "#e9dcc4":"#b9d0e2", "#e8ddc6":"#c3d6e6", "#e9dfc9":"#c8dbe9",
+           "#f4ecda":"#eef4f7", "#d9c8a6":"#c5d2db", "#d6c49e":"#b5c9d9",
+           "#c1ac86":"#9eb8cc", "#bca782":"#99b1c2",
+           "#a9b196":"#8cabc8", "#b9c0a6":"#aec8df",
+           "#93a384":"#809fbd", "#a5b394":"#95b2cd", "#aab89a":"#a1bcd5", "#bcc5a7":"#b9d0e4",
+           "#c69376":"#d2b0a0", "#eeddbb":"#f3e5d0",
+           "#ddd1ac":"#b3c9df", "#c9bd99":"#d4e5f0",
+           "#f4ebd4":"#e9eff4", "#f9f0d8":"#f2f5f7", "#fcf5dd":"#f4f4ee",
+           "#a1b28e":"#91aec9", "#a8b996":"#a6bfd6", "#bcc5a2":"#a9c2da",
+           "#b8d6cc":"#a3c7e6"
+          }
+          for original, color in palette.items():
+              s = s.replace(original, color)
+          s = s.replace("const daySky=new THREE.Color('#536580')","const daySky=new THREE.Color('#567ca3')")
+          room.write_text(s,encoding='utf-8')
+          p=Path('src/main.jsx')
+          s=p.read_text(encoding='utf-8')
+          s=s.replace("import './joystick.css';","import './joystick.css';\nimport './warm-blue.css';")
+          p.write_text(s,encoding='utf-8')
+          Path('src/warm-blue.css').write_text('''
+          /* Soft powder-blue room with warm cream and gold accents. */
+          :root{--paper:#edf4fa;--green:#456b90;--muted:#69829a;--line:#cfdeeb}
+          body{background:#e8eff6}
+          .immersive.app-shell{background:#dbe8f2;color:#355571}
+          .immersive .fps-header,.immersive .fps-toolbar,.immersive .entry-card,.immersive .interaction-prompt,.immersive .toast{background:#f1f5f8eb;border-color:#c2d6e5;box-shadow:0 5px 20px #294c721e}
+          .immersive .brand,.immersive .entry-card h1,.immersive .dialog h2{color:#355978}
+          .immersive .brand-mark{background:#d7e6f3;color:#50779b}
+          .immersive .brand small,.immersive .header-note,.immersive .entry-card p,.immersive .entry-help{color:#5d7892}
+          .immersive .top-button,.immersive .icon-button{color:#426487}
+          .immersive .top-button{border-color:#d0dfec;background:#f3f7fa}
+          .immersive .fps-toolbar .top-button{background:transparent}
+          .immersive .fps-toolbar .top-button:hover,.immersive .top-button:hover,.immersive .icon-button:hover{background:#dce9f2;color:#375c80}
+          .immersive .primary{color:white;background:linear-gradient(135deg,#6b96bc,#446d97);box-shadow:0 5px 13px #385b8428}
+          .immersive .primary:hover{background:#466e97}
+          .immersive .secondary{background:#dce8f3;border-color:#b8cce0;color:#355d85}
+          .immersive .dialog:not(.candle-wish){background:#f7fafc;color:#375a78;border-color:#c0d5e6}
+          .immersive .dialog:not(.candle-wish)>p,.immersive .puzzle-caption,.immersive .pocket-list small{color:#52718d}
+          .immersive .pocket-list button,.immersive .journal-items span,.immersive .item-requirement{background:#e3edf5;color:#416587}
+          .immersive .pocket-list b,.immersive .collection-toggle b,.immersive .clock-reading,.immersive .dialog-icon,.immersive .puzzle-emblem{color:#416b93}
+          .immersive .interaction-prompt>span{color:#406486}
+          .immersive .touch-interact{color:#365b81;background:#eef5fbe8;border-color:#bfd5e7}
+          .immersive .loading,.immersive .scene-error{background:#eaf2f8ed;color:#4f789f}
+          .newyear-greeting{background:#f4f8fcf0;border-color:#d2dfeb;color:#436b91}
+          .newyear-greeting i{color:#bc8639}
+          ''',encoding='utf-8')
+          PY
+
       - name: Build website
         working-directory: ${{ env.PROJECT_DIR }}
         run: npm run build
