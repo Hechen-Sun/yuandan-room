@@ -201,6 +201,33 @@ jobs:
           ''',encoding='utf-8')
           PY
 
+      - name: Use provided Stitch illustration
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          cp "$GITHUB_WORKSPACE/assets/stitch-newyear.webp" public/stitch-newyear.webp
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('src/main.jsx')
+          s = p.read_text(encoding='utf-8')
+          start = s.index('    <div className="stitch-corner"')
+          end = s.index('    <header', start)
+          s = s[:start] + '''    <div className="stitch-corner" aria-label="史迪仔">
+                <img src={import.meta.env.BASE_URL + 'stitch-newyear.webp'} alt="史迪仔" draggable="false"/>
+              </div>
+          ''' + s[end:]
+          p.write_text(s, encoding='utf-8')
+          p = Path('src/warm-blue.css')
+          with p.open('a', encoding='utf-8') as f:
+              f.write('''
+          .stitch-corner{width:124px;right:28px;bottom:89px;pointer-events:none}
+          .stitch-corner img{display:block;width:100%;height:auto;border-radius:22px;border:2px solid #edf4fa;box-shadow:0 3px 15px #31516d30;object-fit:contain}
+          @media(max-width:900px){.stitch-corner{width:86px;right:13px;bottom:90px}.stitch-corner img{border-radius:15px}}
+          @media(pointer:coarse){.stitch-corner{width:76px;right:12px;bottom:calc(105px + env(safe-area-inset-bottom,0px))}}
+          .mobile-landscape .stitch-corner{width:82px;right:max(12px,var(--game-safe-right,0px));bottom:110px}
+          @media(prefers-reduced-motion:reduce){.stitch-corner{animation:none}}
+          ''')
+          PY
+
       - name: Build website
         working-directory: ${{ env.PROJECT_DIR }}
         run: npm run build
