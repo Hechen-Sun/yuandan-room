@@ -445,6 +445,15 @@ jobs:
             '偷偷告诉你，她想陪你过很多个新年。'
           ];"""+s[end:]
           p.write_text(s,encoding='utf-8')
+          # Disable optional location hints only in our-room edition.
+          edit('src/main.jsx', ', attemptPuzzle, nextPuzzleHint }', ', attemptPuzzle }')
+          edit('src/main.jsx', "notify('史迪仔：'+blessing+' '+(allFound?'你有一封新年信待查收。':'寻宝提示：'+nextPuzzleHint(puzzles,found)));", "notify('史迪仔：'+blessing+(allFound?' 你有一封新年信待查收。':''));")
+          edit('src/main.jsx', "  function getHint(){notify(nextPuzzleHint(puzzles,found));}", "")
+          edit('src/main.jsx', '点击史迪仔，获得祝福和寻宝提示', '点击史迪仔，获得新年祝福')
+          edit('src/main.jsx', '      <button className="top-button" onClick={getHint}><Sparkle size={18}/><span>一点提示</span></button>', '')
+          edit('src/main.jsx', 'onClick={()=>{if(has)select(g.id);else{setModal(null);setHint(g.id);notify(g.hint);}}} aria-label={has?`查看${g.name}`:`礼物 ${i+1} 的线索`}', 'disabled={!has} onClick={()=>{if(has)select(g.id);}} aria-label={has?`查看${g.name}`:`尚未找到的礼物 ${i+1}`}')
+          edit('src/main.jsx', "'查看一条小线索'", "'等待被发现'")
+          edit('src/main.jsx', '<b>找不到也没关系</b>点「一点提示」、右下角的史迪仔，或打开「口袋里的心意」查看线索。点回转箭头可以回到门口，礼物进度会保留。', '<b>慢慢探索</b>右下角的史迪仔会送出新年祝福。打开「口袋里的心意」可以查看已收集的礼物。点回转箭头可以回到门口，礼物进度会保留。')
           PY
           cp "$GITHUB_WORKSPACE/assets/couple-photo.webp" public/couple-photo.webp
           npm run build -- --outDir "$RUNNER_TEMP/for-you-dist" --emptyOutDir
