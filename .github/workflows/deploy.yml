@@ -383,6 +383,78 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: npm run build
 
+      - name: Build independent boyfriend edition
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -euo pipefail
+          sha256sum dist/index.html dist/assets/* > "$RUNNER_TEMP/original-room.sha256"
+          python3 - <<'PY'
+          from pathlib import Path
+          def edit(path,old,new):
+              p=Path(path);s=p.read_text(encoding='utf-8')
+              if old not in s: raise RuntimeError(f'Expected text not found in {path}: {old[:70]}')
+              p.write_text(s.replace(old,new,1),encoding='utf-8')
+          Path('src/content.js').write_text("export const birthday = {\n  \"recipient\": \"华振霆\",\n  \"title\": \"新的一年，\\n只想和你一起。\",\n  \"final\": \"华振霆，新年快乐。愿你平安健康，也愿我们牵着手走过往后的每一个春夏秋冬。不止今天，不止今年，我永远爱你。\"\n};\nexport const gifts = [\n  {\n    \"id\": \"sofa\",\n    \"name\": \"把甜蜜留给你\",\n    \"from\": \"爱你的我\",\n    \"color\": \"#8b5a46\",\n    \"icon\": \"chocolate\",\n    \"place\": \"沙发的抱枕\",\n    \"hint\": \"沙发上的抱枕旁藏着一点甜，记得去看看。\",\n    \"message\": \"华振霆，想把所有甜甜的东西都分给你。日子有苦有甜，但我希望你知道，无论哪一种滋味，我都愿意陪你一起尝。\",\n    \"detail\": \"一盒巧克力，愿我们的日子一直有甜。\"\n  },\n  {\n    \"id\": \"books\",\n    \"name\": \"下一站，还是我们\",\n    \"from\": \"爱你的我\",\n    \"color\": \"#dfa773\",\n    \"icon\": \"book\",\n    \"place\": \"书架里的书\",\n    \"hint\": \"书架里藏着一本只属于我们两个人的旅行手账。\",\n    \"message\": \"还有好多地方想和你一起去，好多风景想和你一起看。未来的每一页，若有你在身旁，就已经足够浪漫。\",\n    \"detail\": \"一本旅行手账，第一页写着：和你一起。\"\n  },\n  {\n    \"id\": \"plant\",\n    \"name\": \"和你慢慢长大\",\n    \"from\": \"爱你的我\",\n    \"color\": \"#8aa58f\",\n    \"icon\": \"plant\",\n    \"place\": \"窗边的绿植\",\n    \"hint\": \"窗边有一个小生命，等着你照顾它。\",\n    \"message\": \"想和你像这盆小植物一样，慢慢扎根，慢慢长大。我们可以不着急，也可以有不完美的日子，只要一直牵着彼此的手。\",\n    \"detail\": \"一盆小绿植，纪念我们一起成长的时光。\"\n  },\n  {\n    \"id\": \"drawer\",\n    \"name\": \"把我的爱听进耳朵\",\n    \"from\": \"爱你的我\",\n    \"color\": \"#c49b85\",\n    \"icon\": \"headphones\",\n    \"place\": \"矮柜的小抽屉\",\n    \"hint\": \"矮柜的小抽屉里，藏着可以陪你听歌的礼物。\",\n    \"message\": \"希望这副耳机陪你听所有喜欢的歌。开心时，想到我；累的时候，让音乐抱抱你。就算我们不能时时在一起，我的心也一直向着你。\",\n    \"detail\": \"一副耳机，愿每首旋律都带着我的爱。\"\n  },\n  {\n    \"id\": \"music\",\n    \"name\": \"把未来写成我们\",\n    \"from\": \"爱你的我\",\n    \"color\": \"#baa5bc\",\n    \"icon\": \"calendar\",\n    \"place\": \"角落的小日历\",\n    \"hint\": \"角落里有一本日历，等你翻开新一年的约定。\",\n    \"message\": \"新的一年，想把想见你的日子、想和你去的地方、每一个值得纪念的小瞬间，都写进这本日历。和你在一起，普通的一天也值得期待。\",\n    \"detail\": \"一本日历，未来的每一页都想有你。\"\n  },\n  {\n    \"id\": \"soap\",\n    \"name\": \"日常里的温柔\",\n    \"from\": \"爱你的我\",\n    \"color\": \"#a8b9a1\",\n    \"icon\": \"soap\",\n    \"place\": \"阅读桌上的手工肥皂\",\n    \"hint\": \"阅读桌上有一份小小的手作礼物，去拆开它。\",\n    \"message\": \"爱你不仅是节日里的惊喜，也是日常里那些不起眼的小事。愿你每天清清爽爽、平平安安；愿我能陪你过很多很多个普通又幸福的日子。\",\n    \"detail\": \"一块手工肥皂，把温柔留在每一天。\"\n  }\n];\n",encoding='utf-8')
+          edit('src/puzzles.js',"'newyear-little-room-v3'","'newyear-little-room-for-you-v1'")
+          edit('index.html','<title>给你的元旦小屋 · A Little Room for You</title>','<title>华振霆的元旦小屋 · 我永远爱你</title>')
+          edit('index.html','一间为你准备的元旦小屋。寻找六份礼物，收下朋友们藏在日常里的祝福。','一间为华振霆准备的元旦小屋。寻找六份礼物，收下我藏在日常里的爱意。')
+          edit('index.html','content="#b52b35"','content="#f1e4d1"')
+          edit('index.html','<meta charset="UTF-8" />','<meta charset="UTF-8" />\n    <meta name="robots" content="noindex,nofollow" />')
+          main='src/main.jsx'
+          edit(main,'HAPPY 2027 <i>✦</i> 新年快乐','HAPPY 2027 <i>♡</i> 只属于你')
+          edit(main,'<span>元旦小屋<small>A LITTLE ROOM FOR YOU</small>','<span>只属于你的小屋<small>FOR YOU, WITH LOVE</small>')
+          edit(main,'<h1>门开着，<br/>就等你了。</h1>','<h1>华振霆，<br/>新年快乐。</h1>')
+          edit(main,'房间大了一点，秘密也多了一点。<br/>沿着线索，解开朋友们的小机关。','我把想对你说的话藏进了这间小屋。<br/>慢慢找，每一份都是只属于你的爱。')
+          edit(main,'<h2>亲爱的你，新年快乐。</h2>','<h2>华振霆，写给你的信。</h2>')
+          edit(main,'第七份心意 · 写给你','第七份心意 · 只写给你')
+          edit(main,'你找到了六份礼物，也把这间小屋里的温柔一一收进了心里。','亲爱的华振霆，谢谢你走进我为你准备的这间小屋。六份礼物里，藏着我想要陪你走过每一个平凡日子的心情。')
+          edit(main,'新的一年，不用事事完美，不用总是勇敢。愿你一直拥有喜欢的音乐、好吃的巧克力、值得期待的日子，还有无论什么时候都可以回来的小屋。','新的一年，我想和你一起看更多风景，分享更多小事，在彼此疲惫的时候给一个拥抱，在快乐的时候第一个想到对方。')
+          edit(main,'愿你平安，愿你快乐，愿每一次努力都被看见。累了就回来坐坐，我会在这里等你。','我不只想陪你过一个元旦，而是想陪你过很多很多个新年。无论未来怎样，愿我们诚实、温柔地相爱。')
+          edit(main,'你的新年搭子 · 史迪仔','我永远爱你。')
+          edit(main,'我们一直都在。<br/><span>爱你的朋友们</span>','我永远爱你。<br/><span>永远爱你的我</span>')
+          edit(main,'六份礼物，和满满的新年心意','六份礼物，都是我想给你的爱意')
+          edit(main,'<h2>现在，把新的一年留给你。</h2>','<h2>华振霆，一起许个愿吧。</h2>')
+          edit(main,'一份被你找到的心意','一份只属于你的心意')
+          edit('src/PuzzlePanel.jsx','朋友们留的小机关','我为你准备的小机关')
+          edit('src/room.js',"festivePlaque('元旦快乐',2.3,.70,2.13,3.63,-5.17);","festivePlaque('我永远爱你',2.3,.70,2.13,3.63,-5.17);")
+          room=Path('src/room.js')
+          s=room.read_text(encoding='utf-8')
+          for a,b in {'#8da9bb':'#c6ad93','#a5bac7':'#d9c5ad','#b5c6d0':'#e7d7c2','#c4d1d7':'#eee2d1','#d2b0a0':'#d4a3a0','#e9e6dd':'#f2e8d9','#9eacac':'#bdad96','#c0c6bc':'#d9ccb9'}.items(): s=s.replace(a,b)
+          room.write_text(s,encoding='utf-8')
+          p=Path('src/stitch-companion.js')
+          s=p.read_text(encoding='utf-8')
+          start=s.index('export const stitchBlessings = [');end=s.index('];',start)+2
+          s=s[:start]+"""export const stitchBlessings = [
+            '华振霆，新年快乐呀！她一直很爱你。',
+            '今天也要记得好好吃饭、好好休息。',
+            '愿你平安健康，所有努力都有回音。',
+            '再忙也要记得，你一直被爱着。',
+            '她想和你看很多很多次烟花。',
+            '愿你们的新年，一起过得甜甜的。',
+            '别着急，最好的日子还在路上。',
+            '愿你每一天都能遇见小小的幸福。',
+            '爱藏在每一件平凡的小事情里。',
+            '偷偷告诉你，她想陪你过很多个新年。'
+          ];"""+s[end:]
+          p.write_text(s,encoding='utf-8')
+          Path('src/cozy-companion.css').open('a',encoding='utf-8').write("""
+          /* Private-themed edition: cream, soft pink, champagne gold. */
+          .immersive .brand,.immersive .entry-card h1,.immersive .dialog h2{color:#775649}
+          .immersive .brand-mark{background:#f4e2d7;color:#b57873}
+          .immersive .brand small,.immersive .header-note{color:#967c68}
+          .immersive .primary{background:linear-gradient(135deg,#c29387,#ac756d);box-shadow:0 5px 13px #8d5a4f30}
+          .immersive .primary:hover{background:#a96e67}
+          .newyear-greeting{color:#ad756e;background:#fff2e7f0}
+          .immersive .dialog:not(.candle-wish){background:#fff9ef;border-color:#e5cdb6}
+          .immersive .stitch-letter-signature,.immersive .final-signature{color:#b37973;font-size:24px}
+          """)
+          PY
+          npm run build -- --outDir "$RUNNER_TEMP/for-you-dist" --emptyOutDir
+          test -f "$RUNNER_TEMP/for-you-dist/index.html"
+          mkdir -p dist/for-you
+          cp -a "$RUNNER_TEMP/for-you-dist/." dist/for-you/
+          sha256sum -c "$RUNNER_TEMP/original-room.sha256"
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
