@@ -63,7 +63,7 @@ jobs:
           file = Path("src/main.jsx")
           content = file.read_text(encoding="utf-8")
 
-          content = content.replace("Candy", "Gift")
+         content = content.replace("Candy", "Gift as Candy", 1)
 
           file.write_text(content, encoding="utf-8")
           print("Candy icon reference replaced with Gift.")
